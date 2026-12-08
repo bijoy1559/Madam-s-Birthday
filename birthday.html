@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy Birthday Baby Doll — Luxury 3D Cinematic Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ruby-bright: #d91c2b;
+    --ruby-mid: #8f0812;
+    --burgundy-deep: #3d0105;
+    --champagne: #f7d97e;
+    --gold-rich: #d49b27;
+    --ivory: #fcf5e8;
+    --rose-gold: #f4b6c2;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, var(--ruby-bright) 0%, var(--ruby-mid) 56%, var(--burgundy-deep) 100%);
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    position: relative;
+  }
+
+  /* Real-Time Three.js WebGL Stage */
+  #webgl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2;
+    display: block;
+    pointer-events: auto;
+  }
+
+  /* Subtle Film Grain & Cinematic Vignette */
+  .film-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 45%, transparent 52%, rgba(25, 0, 3, 0.65) 100%),
+      linear-gradient(to top, rgba(45, 1, 5, 0.72) 0%, transparent 18%);
+  }
+
+  .film-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Crimson Botanical Foreground Framing */
+  .botanical-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .botanical-svg-left, .botanical-svg-right {
+    position: absolute;
+    bottom: -10px;
+    width: clamp(160px, 24vw, 340px);
+    height: auto;
+    opacity: 0.88;
+    filter: drop-shadow(0 8px 20px rgba(25, 0, 2, 0.75));
+  }
+  .botanical-svg-left { left: -18px; }
+  .botanical-svg-right { right: -18px; transform: scaleX(-1); }
+
+  /* Top Control HUD */
+  .hud-bar {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .hud-pill {
+    background: rgba(58, 4, 10, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(247, 217, 126, 0.35);
+    color: #fff6e5;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .hud-pill:hover {
+    border-color: var(--champagne);
+    background: rgba(95, 8, 16, 0.8);
+  }
+
+  .hud-select {
+    background: transparent;
+    border: none;
+    color: var(--champagne);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+  }
+  .hud-select option {
+    background: #3d0105;
+    color: #fff;
+  }
+
+  .volume-slider {
+    width: 64px;
+    accent-color: var(--champagne);
+    cursor: pointer;
+  }
+
+  .step-counter {
+    font-variant-numeric: tabular-nums;
+    color: var(--champagne);
+    font-weight: 500;
+  }
+
+  /* UI Overlay Screens */
+  .ui-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(54px, 7vh, 74px) 20px clamp(26px, 4.5vh, 42px);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s ease;
+  }
+
+  .screen.active {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* CRITICAL FIX: Prevent inactive screens' children from intercepting clicks */
+  .screen:not(.active) * {
+    pointer-events: none !important;
+  }
+
+  .screen-header {
+    text-align: center;
+    pointer-events: none;
+    z-index: 15;
+    max-width: 780px;
+  }
+
+  .screen-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 15;
+  }
+
+  .screen.active .screen-footer {
+    pointer-events: auto;
+  }
+
+  .serif-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.65rem, 3.3vw, 2.75rem);
+    font-weight: 600;
+    color: #fff8f5;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.48);
+    line-height: 1.18;
+  }
+
+  .script-heading {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(3rem, 6.4vw, 5.1rem);
+    font-weight: 400;
+    color: #fff;
+    text-shadow: 0 0 28px rgba(255, 215, 130, 0.8), 0 4px 16px rgba(0, 0, 0, 0.45);
+    line-height: 1.04;
+  }
+
+  .hint-text {
+    font-size: 0.86rem;
+    color: rgba(255, 236, 230, 0.9);
+    letter-spacing: 0.6px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    text-align: center;
+  }
+
+  /* Luxury Glass Pill Button */
+  .continue-btn {
+    padding: 12px 34px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 225, 165, 0.8);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(212, 155, 39, 0.18));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), 0 0 20px rgba(255, 200, 110, 0.32);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .continue-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(247, 217, 126, 0.28));
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 28px rgba(255, 220, 140, 0.65);
+  }
+
+  /* Screen 2: Popped Balloon Glowing Orbs Overlay */
+  #balloon-orbs-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .popped-orb {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: clamp(122px, 15vw, 162px);
+    height: clamp(122px, 15vw, 162px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(196, 22, 38, 0.88), rgba(96, 4, 12, 0.96));
+    border: 2px solid rgba(255, 200, 195, 0.65);
+    box-shadow: 0 0 34px rgba(255, 115, 125, 0.55), inset 0 0 22px rgba(255, 195, 200, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(0.82rem, 1.2vw, 1.02rem);
+    line-height: 1.32;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    animation: orbPopIn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes orbPopIn {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  /* Screen 4: Voice Message Split Stage */
+  .voice-split-stage {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 920px;
+    padding: 0 clamp(12px, 5vw, 48px);
+    margin: auto 0;
+    pointer-events: none;
+  }
+
+  .glass-voice-card {
+    width: min(92vw, 370px);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255, 224, 185, 0.42);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42), inset 0 1px 12px rgba(255, 255, 255, 0.28);
+    text-align: left;
+  }
+
+  .screen.active .glass-voice-card {
+    pointer-events: auto;
+  }
+
+  .voice-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .heart-badge-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.26);
+    border: 1px solid rgba(255, 225, 195, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .voice-card-top h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.24rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .voice-subtext {
+    font-size: 0.8rem;
+    color: rgba(255, 242, 240, 0.92);
+    line-height: 1.48;
+    margin-bottom: 14px;
+  }
+
+  .wave-track {
+    background: rgba(105, 8, 16, 0.42);
+    border: 1px solid rgba(255, 225, 195, 0.22);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    height: 50px;
+  }
+
+  .w-bar {
+    width: 4px;
+    height: 10px;
+    background: rgba(255, 232, 236, 0.88);
+    border-radius: 4px;
+    transition: height 0.15s ease;
+  }
+
+  .is-playing .w-bar {
+    animation: equalize 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes equalize {
+    0% { height: 6px; }
+    100% { height: 30px; }
+  }
+
+  .voice-time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: rgba(255, 235, 235, 0.8);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .red-play-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 225, 190, 0.65);
+    background: radial-gradient(circle at 35% 30%, #ff6b78, #b80f1f);
+    color: #fff;
+    font-size: 1.15rem;
+    cursor: pointer;
+    margin: 12px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(210, 15, 35, 0.6);
+    transition: transform 0.25s ease;
+  }
+
+  .red-play-btn:hover {
+    transform: scale(1.09);
+  }
+
+  /* Screen 5: Polaroid Controls */
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-circle-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 224, 165, 0.65);
+    background: rgba(75, 4, 10, 0.55);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.25s ease;
+  }
+
+  .nav-circle-btn:hover {
+    background: rgba(165, 16, 28, 0.85);
+    transform: scale(1.08);
+  }
+
+  .dots-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .dot-item {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transition: 0.3s;
+    cursor: pointer;
+  }
+
+  .dot-item.active {
+    background: var(--champagne);
+    width: 22px;
+    border-radius: 6px;
+  }
+
+  /* Screen 6: Wide Royal Parchment Letter */
+  .wide-letter-sheet {
+    display: none;
+    width: min(94vw, 820px);
+    max-height: 56vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #fffdf9 0%, #f8ebd4 100%);
+    color: #4f181c;
+    border-radius: 16px;
+    padding: clamp(22px, 3.6vw, 38px) clamp(24px, 4.8vw, 52px);
+    box-shadow:
+      0 28px 65px rgba(0, 0, 0, 0.62),
+      inset 0 0 0 2px #e3c693,
+      inset 0 0 28px rgba(215, 175, 115, 0.28);
+    text-align: left;
+    position: relative;
+    margin: auto 0;
+    opacity: 0;
+    transform: scale(0.92) translateY(18px);
+  }
+
+  .screen.active .wide-letter-sheet {
+    pointer-events: auto;
+  }
+
+  .wide-letter-sheet::before {
+    content: '❧';
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 1.4rem;
+    color: #c99a49;
+    opacity: 0.78;
+  }
+
+  .wide-letter-sheet::after {
+    content: '💌';
+    position: absolute;
+    bottom: 12px;
+    right: 20px;
+    font-size: 1.75rem;
+    opacity: 0.88;
+  }
+
+  .wide-letter-sheet p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(0.95rem, 1.45vw, 1.12rem);
+    line-height: 1.78;
+    margin-bottom: 12px;
+    color: #5c181e;
+  }
+
+  /* Screen 7: 5-Photo Keepsake Collage Frame */
+  .collage-frame-card {
+    display: none;
+    width: min(88vw, 320px);
+    background: linear-gradient(180deg, #fffdf8, #f6e4c0);
+    border: 3px solid #e6be6a;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.62);
+    position: relative;
+    margin: auto 0;
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  .screen.active .collage-frame-card {
+    pointer-events: auto;
+  }
+
+  .pink-corner-bow {
+    position: absolute;
+    top: -16px;
+    left: -14px;
+    font-size: 2.15rem;
+    transform: rotate(-20deg);
+    z-index: 5;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+  }
+
+  .collage-grid-5 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .collage-grid-5 img {
+    width: 100%;
+    height: 82px;
+    object-fit: cover;
+    border-radius: 7px;
+    border: 1.5px solid #fff;
+    background: #f2d5d8;
+    cursor: zoom-in;
+    transition: transform 0.25s ease;
+  }
+
+  .collage-grid-5 img:hover {
+    transform: scale(1.03);
+  }
+
+  .collage-grid-5 img.main-center-pic {
+    grid-column: span 2;
+    height: 130px;
+  }
+
+  .collage-script-footer {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.1rem;
+    color: #b51220;
+    margin-top: 8px;
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  /* Screen 8: Final Wish & Bouquet Accent */
+  .final-wish-wrap {
+    max-width: 600px;
+    text-align: center;
+    margin: auto 0;
+  }
+
+  .screen.active .final-wish-wrap {
+    pointer-events: auto;
+  }
+
+  .final-paragraph {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(0.98rem, 1.5vw, 1.08rem);
+    line-height: 1.78;
+    color: #fff2f0;
+    margin: 18px 0 22px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  .final-btn-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .bouquet-accent {
+    position: fixed;
+    bottom: 18px;
+    left: 24px;
+    font-size: clamp(3.2rem, 6vw, 4.6rem);
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+    z-index: 14;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(18px) scale(0.85);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .bouquet-accent.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Full-Screen Photo Lightbox */
+  .lightbox-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(24, 0, 3, 0.88);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 24px;
+  }
+
+  .lightbox-modal img {
+    max-width: min(90vw, 680px);
+    max-height: 72vh;
+    border-radius: 12px;
+    border: 4px solid #fffdf8;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    object-fit: contain;
+  }
+
+  .lightbox-caption {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.2rem;
+    color: var(--champagne);
+    margin-top: 14px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  }
+
+  /* Return Note Modal */
+  .note-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(32, 0, 4, 0.84);
+    backdrop-filter: blur(8px);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .note-modal-card {
+    background: linear-gradient(180deg, #fffdf9, #f7e9d0);
+    color: #5c1016;
+    padding: 28px;
+    border-radius: 18px;
+    border: 2px solid #deb96c;
+    width: min(92vw, 420px);
+    text-align: center;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+  }
+
+  .note-modal-card textarea {
+    width: 100%;
+    height: 110px;
+    margin: 14px 0;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1.5px solid #d49b35;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    resize: none;
+    outline: none;
+  }
+
+  @media (max-width: 720px) {
+    .voice-split-stage {
+      justify-content: center;
+      padding: 0 12px;
+    }
+    .glass-voice-card {
+      padding: 18px;
+    }
+    .hud-pill span.hide-mobile {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Real-Time 3D WebGL Canvas -->
+<canvas id="webgl-canvas"></canvas>
+
+<!-- Atmospheric Vignette & Film Grain -->
+<div class="film-vignette"></div>
+<div class="film-grain"></div>
+
+<!-- Crimson Botanical Foreground Framing -->
+<div class="botanical-frame">
+  <svg class="botanical-svg-left" viewBox="0 0 320 220" fill="none">
+    <path d="M-10 220 C40 160, 95 125, 165 95 C120 135, 80 175, 45 220 Z" fill="#4f0309"/>
+    <path d="M-20 200 C25 130, 75 75, 130 40 C95 95, 55 150, 15 215 Z" fill="#6e060f"/>
+    <path d="M30 220 C85 175, 145 155, 225 145 C165 175, 115 195, 75 220 Z" fill="#3b0105"/>
+    <ellipse cx="115" cy="95" rx="22" ry="9" transform="rotate(-32 115 95)" fill="#7d0914"/>
+    <ellipse cx="145" cy="128" rx="24" ry="9" transform="rotate(-18 145 128)" fill="#63050d"/>
+    <ellipse cx="82" cy="140" rx="20" ry="8" transform="rotate(-45 82 140)" fill="#8c0c18"/>
+    <circle cx="168" cy="94" r="4" fill="#d49b27" opacity="0.65"/>
+    <circle cx="132" cy="39" r="3.5" fill="#f7d97e" opacity="0.55"/>
+  </svg>
+  <svg class="botanical-svg-right" viewBox="0 0 320 220" fill="none">
+    <path d="M-10 220 C40 160, 95 125, 165 95 C120 135, 80 175, 45 220 Z" fill="#4f0309"/>
+    <path d="M-20 200 C25 130, 75 75, 130 40 C95 95, 55 150, 15 215 Z" fill="#6e060f"/>
+    <path d="M30 220 C85 175, 145 155, 225 145 C165 175, 115 195, 75 220 Z" fill="#3b0105"/>
+    <ellipse cx="115" cy="95" rx="22" ry="9" transform="rotate(-32 115 95)" fill="#7d0914"/>
+    <ellipse cx="145" cy="128" rx="24" ry="9" transform="rotate(-18 145 128)" fill="#63050d"/>
+    <ellipse cx="82" cy="140" rx="20" ry="8" transform="rotate(-45 82 140)" fill="#8c0c18"/>
+    <circle cx="168" cy="94" r="4" fill="#d49b27" opacity="0.65"/>
+    <circle cx="132" cy="39" r="3.5" fill="#f7d97e" opacity="0.55"/>
+  </svg>
+</div>
+
+<!-- Top HUD Controls -->
+<header class="hud-bar">
+  <div class="hud-group">
+    <div class="hud-pill" title="Adaptive Quality for Dell Vostro 1450 / Intel HD 3000 & High-End GPUs">
+      <span>⚙️</span>
+      <select id="qualitySelect" class="hud-select" aria-label="Graphics Quality">
+        <option value="low">Performance (HD 3000)</option>
+        <option value="balanced" selected>Balanced 3D</option>
+        <option value="high">Ultra Cinematic</option>
+      </select>
+    </div>
+    <div class="hud-pill step-counter" id="hudStepBadge">1 / 8</div>
+  </div>
+
+  <div class="hud-group">
+    <button class="hud-pill" id="muteToggleBtn" onclick="toggleGlobalMute()" title="Mute / Unmute Audio">
+      <span id="muteIcon">🔊</span>
+      <span class="hide-mobile" id="muteLabel">Sound On</span>
+    </button>
+    <div class="hud-pill" title="Master Volume">
+      <input type="range" id="masterVolumeSlider" class="volume-slider" min="0" max="1" step="0.05" value="0.8">
+    </div>
+  </div>
+</header>
+
+<!-- Audio Elements -->
+<audio id="voiceAudio" preload="auto" crossorigin="anonymous"></audio>
+<audio id="bgMusicAudio" preload="auto" loop crossorigin="anonymous"></audio>
+
+<!-- 8-Screen Interactive Storytelling Overlay -->
+<main class="ui-layer">
+
+  <!-- SCREEN 1: 3D LUXURY GIFT BOX -->
+  <section class="screen active" id="screen-1">
+    <div class="screen-header">
+      <div id="s1-intro">
+        <div class="serif-heading">This one's</div>
+        <div class="script-heading">just for you</div>
+      </div>
+      <div id="s1-opened-title" style="display:none;">
+        <div class="serif-heading">Happy Birthday</div>
+        <div class="script-heading target-name">deblina</div>
+      </div>
+    </div>
+
+    <div class="screen-footer">
+      <div class="hint-text" id="s1-tap-hint">Tap the 3D gift box to open</div>
+      <button class="continue-btn" id="s1-continue" style="display:none;" onclick="switchScreen(2)">CONTINUE ➔</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: POP ALL 4 REALISTIC 3D BALLOONS -->
+  <section class="screen" id="screen-2">
+    <div class="screen-header">
+      <div class="serif-heading">Pop all <b>4</b> balloons</div>
+    </div>
+
+    <div id="balloon-orbs-layer"></div>
+
+    <div class="screen-footer">
+      <div class="hint-text" id="s2-hint">Choose a balloon and tap to pop it</div>
+      <button class="continue-btn" id="s2-continue" style="display:none;" onclick="switchScreen(3)">CONTINUE ➔</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: 3D CHOCOLATE BERRY BIRTHDAY CAKE & CANDLE -->
+  <section class="screen" id="screen-3">
+    <div class="screen-header" id="s3-header">
+      <div class="serif-heading">Blow the candle,</div>
+      <div class="script-heading"><span class="target-name">My Heart</span> 🎂</div>
+    </div>
+
+    <div class="screen-footer">
+      <button class="continue-btn" id="s3-blow-btn" onclick="extinguishCandle()">🕯️ Tap the candle to blow</button>
+      <button class="continue-btn" id="s3-continue" style="display:none;" onclick="switchScreen(4)">CONTINUE ➔</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: VOICE MESSAGE + 3D STUDIO MICROPHONE -->
+  <section class="screen" id="screen-4">
+    <div class="screen-header">
+      <div class="hint-text">Something just for you to hear...</div>
+      <div class="serif-heading">because some feelings sound better ♡</div>
+    </div>
+
+    <div class="voice-split-stage">
+      <div class="glass-voice-card" id="glassVoiceCard">
+        <div class="voice-card-top">
+          <div class="heart-badge-icon">💗</div>
+          <h4>A voice just<br>for you</h4>
+        </div>
+        <div class="voice-subtext">Some things are hard to put into words... so I recorded this for you ♡</div>
+        <div class="wave-track" id="waveTrack"></div>
+        <div class="voice-time-row">
+          <span id="voiceCurrentTime">0:00</span>
+          <span id="voiceDurationTime">0:24</span>
+        </div>
+        <button class="red-play-btn" id="audioToggleBtn" onclick="playPauseVoice()">▶</button>
+      </div>
+    </div>
+
+    <div class="screen-footer">
+      <button class="continue-btn" onclick="switchScreen(5)">Tap to continue ➔</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: 3D POLAROID MOMENTS CAROUSEL -->
+  <section class="screen" id="screen-5">
+    <div class="screen-header">
+      <div class="serif-heading">Some Sweet Moments</div>
+      <div class="hint-text">Tap or swipe the 3D Polaroid cards • Tap center photo to zoom</div>
+    </div>
+
+    <div class="screen-footer">
+      <div class="carousel-controls">
+        <button class="nav-circle-btn" onclick="stepPolaroid(-1)" aria-label="Previous photo">‹</button>
+        <div class="dots-row" id="dotsRow"></div>
+        <button class="nav-circle-btn" onclick="stepPolaroid(1)" aria-label="Next photo">›</button>
+      </div>
+      <button class="continue-btn" onclick="switchScreen(6)">CONTINUE ➔</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: 3D WAX-SEALED ENVELOPE & ROYAL PARCHMENT LETTER -->
+  <section class="screen" id="screen-6">
+    <div class="screen-header">
+      <div class="hint-text">A Message from</div>
+      <div class="serif-heading" style="font-size:clamp(2rem, 3.8vw, 2.8rem);">My Heart</div>
+    </div>
+
+    <div class="wide-letter-sheet" id="wideLetterSheet"></div>
+
+    <div class="screen-footer">
+      <div class="hint-text" id="s6-tap-hint">↓ TAP THE 3D ENVELOPE TO OPEN ↓</div>
+      <button class="continue-btn" id="s6-continue" style="display:none;" onclick="switchScreen(7)">CONTINUE ➔</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: ONE LAST THING 3D GIFT & 5-PHOTO COLLAGE -->
+  <section class="screen" id="screen-7">
+    <div class="screen-header">
+      <div class="serif-heading" style="font-style:italic;">One Last Thing...</div>
+    </div>
+
+    <div class="collage-frame-card" id="collageFrameCard">
+      <div class="pink-corner-bow">🎀</div>
+      <div class="collage-grid-5" id="collageGrid5"></div>
+      <div class="collage-script-footer">Happy Birthday<br><span class="target-name">My World</span></div>
+    </div>
+
+    <div class="screen-footer">
+      <div class="hint-text" id="s7-tap-hint">Tap the final gift box to reveal your keepsake collage</div>
+      <button class="continue-btn" id="s7-continue" style="display:none;" onclick="switchScreen(8)">CONTINUE ➔</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 8: GRAND FINALE WISH -->
+  <section class="screen" id="screen-8">
+    <div class="screen-header">
+      <div class="serif-heading" style="font-style:italic;">Once again</div>
+      <div class="script-heading">Happy Birthday <span class="target-name">Madam</span> ❤️</div>
+    </div>
+
+    <div class="final-wish-wrap">
+      <p class="final-paragraph">
+        I hope this little act of wishing you brought a smile to your face, even if just for a moment. Honestly, that's all I could ever ask for — to see that beautiful smile of yours... not just today, but with you for a lifetime. ♡
+      </p>
+      <div class="final-btn-row">
+        <button class="continue-btn" onclick="replayExperience()">↻ Replay</button>
+        <button class="continue-btn" onclick="document.getElementById('noteModal').style.display='flex'">♡ Make a Return Note</button>
+      </div>
+    </div>
+
+    <div class="screen-footer"></div>
+  </section>
+
+</main>
+
+<div class="bouquet-accent" id="bouquetAccent">💐</div>
+
+<!-- Full-Screen Photo Lightbox -->
+<div class="lightbox-modal" id="lightboxModal" onclick="this.style.display='none'">
+  <img id="lightboxImg" src="" alt="Sweet Moment">
+  <div class="lightbox-caption" id="lightboxCaption">Happy Birthday ❤️</div>
+</div>
+
+<!-- Return Note Modal -->
+<div class="note-modal" id="noteModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="note-modal-card">
+    <h3 style="font-family:'Playfair Display',serif; font-size:1.35rem;">Write a Return Note ♡</h3>
+    <textarea id="returnNoteText" placeholder="Write your sweet message here..."></textarea>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="continue-btn" style="background:#b81422; padding:10px 24px;" onclick="copyReturnNote()">Copy & Send 💖</button>
+      <button class="continue-btn" style="background:#5c1016; padding:10px 20px;" onclick="document.getElementById('noteModal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js & GSAP CDN Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<script>
+  /* =========================================================================
+     1. ORIGINAL CONFIGURATION & PRESERVED CONTENT (DEBLINA'S BIRTHDAY)
+     ========================================================================= */
+  const BIRTHDAY_CONFIG = {
+    personName: "Deblina",
+
+    // Replace with your direct Catbox / local MP3 URLs:
+    catboxAudio: "YOUR_CATBOX_AUDIO_LINK_HERE.mp3",
+    bgMusicAudio: "https://files.catbox.moe/lh4p5i.mp3", // Optional soft romantic background music MP3 URL
+
+    // Screen 5 Polaroid Carousel Photos
+    polaroidImages: [
+      { url: "https://files.catbox.moe/olll9b.jpeg", caption: "Happy Birthday ❤️" },
+      { url: "https://files.catbox.moe/3z4025.jpeg", caption: "That Beautiful Smile ✨" },
+      { url: "https://files.catbox.moe/fz2v1g.jpeg", caption: "Unforgettable Moments 🌸" },
+      { url: "https://files.catbox.moe/wq2naw.jpeg", caption: "Forever & Always 💖" }
+    ],
+
+    // Screen 7 5-Photo Keepsake Collage
+    collageImages: [
+      "https://files.catbox.moe/v1tvpq.jpeg",
+      "https://files.catbox.moe/qbux29.jpeg",
+      "https://files.catbox.moe/bpgfe1.jpeg",
+      "https://files.catbox.moe/9ov3po.jpeg",
+      "https://files.catbox.moe/82qmx0.jpeg"
+    ],
+
+    // Screen 2 Balloon Pop Messages
+    balloonMessages: [
+      "You make every day brighter! ❤️",
+      "You make life more beautiful ✨",
+      "You bring so much joy 🌟",
+      "You make life feel special 💫"
+    ],
+
+    // Screen 6 Heartfelt Letter Lines
+    letterLines: [
+      "Dear {NAME}, Wishing you a very Happy Birthday! 🎂",
+      "May your special day be filled with happiness, laughter, love, and beautiful moments.",
+      "May the year ahead bring you exciting opportunities, wonderful memories, and everything that makes your heart smile. ✨",
+      "Keep shining, keep smiling, and enjoy every moment of your day! ❤️",
+      "Once again, wish you a very happy birthday! 🎉"
+    ]
+  };
+
+  document.querySelectorAll('.target-name').forEach(el => el.textContent = BIRTHDAY_CONFIG.personName);
+
+  /* =========================================================================
+     2. PROCEDURAL LUXURY TEXTURES & GRACEFUL PHOTO FALLBACK GENERATOR
+     ========================================================================= */
+  function createFallbackPhotoDataURL(index, label) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    const palettes = [
+      ['#b81428', '#59040e'],
+      ['#9e1123', '#45030a'],
+      ['#c92238', '#660612'],
+      ['#8f0d1d', '#3a0208'],
+      ['#ad1629', '#4f040d']
+    ];
+    const [c1, c2] = palettes[index % palettes.length];
+    grad.addColorStop(0, c1);
+    grad.addColorStop(1, c2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    ctx.strokeStyle = 'rgba(247, 217, 126, 0.55)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(24, 24, 464, 464);
+
+    ctx.fillStyle = 'rgba(255, 235, 195, 0.16)';
+    ctx.beginPath();
+    ctx.arc(256, 220, 95, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f7d97e';
+    ctx.font = '64px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('♥', 256, 238);
+
+    ctx.fillStyle = '#fff6e8';
+    ctx.font = 'italic 26px Georgia, serif';
+    ctx.fillText(label || `Memory #${index + 1}`, 256, 355);
+
+    ctx.fillStyle = 'rgba(255, 230, 190, 0.72)';
+    ctx.font = '15px sans-serif';
+    ctx.fillText('Replace URL in BIRTHDAY_CONFIG', 256, 392);
+    return c.toDataURL('image/jpeg', 0.88);
+  }
+
+  function createForYouTagTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fffdf7';
+    ctx.beginPath();
+    ctx.arc(128, 128, 118, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#d49b27';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#b51424';
+    ctx.font = 'italic bold 44px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('for you', 128, 126);
+    ctx.font = '32px serif';
+    ctx.fillText('♥', 128, 174);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function createFrostingBumpTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1800; i++) {
+      const v = 115 + Math.floor(Math.random() * 28);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 2);
+    return tex;
+  }
+
+  function createPaperTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fcf4e4';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1400; i++) {
+      const v = 235 + Math.floor(Math.random() * 18);
+      ctx.fillStyle = `rgba(${v},${v - 10},${v - 25},0.35)`;
+      ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function createSoftGlowSprite() {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,250,220,1)');
+    g.addColorStop(0.35, 'rgba(255,212,110,0.75)');
+    g.addColorStop(1, 'rgba(255,180,60,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+
+  /* =========================================================================
+     3. PROCEDURAL WEB AUDIO SOUND DESIGN & SYNTH FALLBACK FOR VOICE PREVIEW
+     ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      this.volume = 0.8;
+      this.melodyTimer = null;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    gainVal(mult = 0.25) {
+      return this.muted ? 0 : this.volume * mult;
+    }
+
+    playChime(baseFreq = 523.25, notes = [1, 1.25, 1.5, 2], dur = 0.75) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      notes.forEach((ratio, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq * ratio, now + idx * 0.07);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(this.gainVal(0.16), now + idx * 0.07 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + dur + 0.05);
+      });
+    }
+
+    playGiftOpen() {
+      this.playChime(440, [1, 1.25, 1.5, 1.875, 2], 1.15);
+    }
+
+    playBalloonPop() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(290, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+      gain.gain.setValueAtTime(this.gainVal(0.35), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+      this.playChime(659.25, [1, 1.5], 0.45);
+    }
+
+    playCandleBlow() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const bufferSize = this.ctx.sampleRate * 0.55;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 420;
+      filter.Q.value = 1.2;
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = this.gainVal(0.38);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start();
+      setTimeout(() => this.playChime(587.33, [1, 1.25, 1.5], 0.9), 260);
+    }
+
+    playPaperSlide() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const bufferSize = this.ctx.sampleRate * 0.35;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 1200;
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = this.gainVal(0.16);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start();
+    }
+
+    playTransition() {
+      this.playChime(392.0, [1, 1.5], 0.5);
+    }
+
+    startBirthdayMusicBox(onTick, onEnd) {
+      this.stopBirthdayMusicBox();
+      this.init();
+      // Gentle Happy Birthday music box sequence (frequencies in Hz)
+      const melody = [
+        [261.63, 350], [261.63, 250], [293.66, 600], [261.63, 600], [349.23, 600], [329.63, 1100],
+        [261.63, 350], [261.63, 250], [293.66, 600], [261.63, 600], [392.00, 600], [349.23, 1100],
+        [261.63, 350], [261.63, 250], [523.25, 600], [440.00, 600], [349.23, 600], [329.63, 600], [293.66, 1100],
+        [466.16, 350], [466.16, 250], [440.00, 600], [349.23, 600], [392.00, 600], [349.23, 1300]
+      ];
+      let idx = 0;
+      let elapsed = 0;
+      const playStep = () => {
+        if (idx >= melody.length) {
+          this.stopBirthdayMusicBox();
+          if (onEnd) onEnd();
+          return;
+        }
+        const [freq, dur] = melody[idx++];
+        if (this.ctx && !this.muted) {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(this.gainVal(0.18), now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (dur / 1000) * 1.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (dur / 1000) * 1.2);
+        }
+        elapsed += dur / 1000;
+        if (onTick) onTick(elapsed);
+        this.melodyTimer = setTimeout(playStep, dur);
+      };
+      playStep();
+    }
+
+    stopBirthdayMusicBox() {
+      if (this.melodyTimer) {
+        clearTimeout(this.melodyTimer);
+        this.melodyTimer = null;
+      }
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  /* =========================================================================
+     4. THREE.JS CINEMATIC 3D ENGINE (ADAPTIVE FOR DELL VOSTRO 1450 / HD 3000)
+     ========================================================================= */
+  const canvas = document.getElementById('webgl-canvas');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance'
+  });
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x470207, 0.032);
+
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 80);
+  camera.position.set(0, 1.35, 8.2);
+
+  // Quality Presets
+  const QUALITY_PRESETS = {
+    low: { pixelRatio: 1.0, shadows: false, dustCount: 70, burstCount: 65 },
+    balanced: { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), shadows: true, dustCount: 150, burstCount: 130 },
+    high: { pixelRatio: Math.min(window.devicePixelRatio || 1, 2.0), shadows: true, dustCount: 260, burstCount: 220 }
+  };
+
+  function detectInitialQuality() {
+    try {
+      const gl = renderer.getContext();
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      if (dbg) {
+        const rendererStr = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL).toLowerCase();
+        if (rendererStr.includes('hd graphics 3000') || rendererStr.includes('hd graphics 2000') || rendererStr.includes('intel(r) hd graphics')) {
+          return 'low';
+        }
+      }
+    } catch (e) {}
+    return window.innerWidth < 768 ? 'low' : 'balanced';
+  }
+
+  let currentQuality = detectInitialQuality();
+  document.getElementById('qualitySelect').value = currentQuality;
+
+  function applyQualitySettings(mode) {
+    currentQuality = mode;
+    const preset = QUALITY_PRESETS[mode] || QUALITY_PRESETS.balanced;
+    renderer.setPixelRatio(preset.pixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = preset.shadows;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    keyLight.castShadow = preset.shadows;
+    if (dustPoints) {
+      dustPoints.geometry.setDrawRange(0, preset.dustCount);
+    }
+    updateResponsive3DLayout();
+  }
+
+  document.getElementById('qualitySelect').addEventListener('change', (e) => {
+    applyQualitySettings(e.target.value);
+  });
+
+  // Cinematic Lighting Rig
+  const ambientLight = new THREE.AmbientLight(0xffccd5, 0.52);
+  scene.add(ambientLight);
+
+  const hemiLight = new THREE.HemisphereLight(0xffe6c7, 0x4f0309, 0.65);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.SpotLight(0xfff1d6, 1.85);
+  keyLight.position.set(4.5, 8.5, 6.5);
+  keyLight.angle = Math.PI / 4;
+  keyLight.penumbra = 0.65;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xff6b82, 0.95);
+  rimLight.position.set(-5.5, 4.0, -5.0);
+  scene.add(rimLight);
+
+  const warmPointLight = new THREE.PointLight(0xffc95c, 0.0, 10);
+  warmPointLight.position.set(0, 0.4, 0);
+  scene.add(warmPointLight);
+
+  // Shared Luxury PBR Materials
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf7d365, metalness: 0.78, roughness: 0.24 });
+  const rubyMat = new THREE.MeshStandardMaterial({ color: 0xc9162b, metalness: 0.14, roughness: 0.34 });
+  const rosePinkBoxMat = new THREE.MeshStandardMaterial({ color: 0xe86b88, metalness: 0.12, roughness: 0.32 });
+  const darkChocolateMat = new THREE.MeshStandardMaterial({
+    color: 0x3b150c,
+    roughness: 0.36,
+    metalness: 0.06,
+    bumpMap: createFrostingBumpTexture(),
+    bumpScale: 0.025
+  });
+  const ganacheMat = new THREE.MeshStandardMaterial({ color: 0x240b05, roughness: 0.16, metalness: 0.08 });
+  const ivoryPaperMat = new THREE.MeshStandardMaterial({
+    color: 0xfcf2df,
+    map: createPaperTexture(),
+    roughness: 0.62,
+    metalness: 0.04,
+    side: THREE.DoubleSide
+  });
+
+  // Ambient Floating Golden Dust
+  const maxDust = 260;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPositions = new Float32Array(maxDust * 3);
+  const dustSpeeds = new Float32Array(maxDust);
+  for (let i = 0; i < maxDust; i++) {
+    dustPositions[i * 3] = (Math.random() - 0.5) * 16;
+    dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+    dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 10 - 1;
+    dustSpeeds[i] = 0.003 + Math.random() * 0.006;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+  const dustMat = new THREE.PointsMaterial({
+    size: 0.13,
+    map: createSoftGlowSprite(),
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const dustPoints = new THREE.Points(dustGeo, dustMat);
+  scene.add(dustPoints);
+
+  // Interactive Particle Burst Pool
+  const burstParticles = [];
+  const burstGeo = new THREE.SphereGeometry(0.045, 8, 8);
+  function spawnGoldenBurst(origin, count = 90, palette = [0xffe07d, 0xff9e3b, 0xff5e78, 0xffffff]) {
+    const actualCount = Math.min(count, QUALITY_PRESETS[currentQuality].burstCount);
+    for (let i = 0; i < actualCount; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: palette[i % palette.length], transparent: true, opacity: 1 });
+      const mesh = new THREE.Mesh(burstGeo, mat);
+      mesh.position.copy(origin);
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const speed = 1.6 + Math.random() * 3.8;
+      mesh.userData.vel = new THREE.Vector3(
+        Math.sin(phi) * Math.cos(theta) * speed,
+        Math.abs(Math.cos(phi)) * speed + 1.2,
+        Math.sin(phi) * Math.sin(theta) * speed
+      );
+      mesh.userData.life = 1.0;
+      scene.add(mesh);
+      burstParticles.push(mesh);
+    }
+  }
+
+  /* =========================================================================
+     5. SCENE OBJECT BUILDERS (WITH FULL-MESH RAYCAST COVERAGE)
+     ========================================================================= */
+  const clickableObjects = [];
+
+  function registerClickable(rootObj, userDataObj) {
+    rootObj.traverse((child) => {
+      if (child.isMesh && !child.userData.noRaycast) {
+        child.userData = { ...child.userData, ...userDataObj };
+        clickableObjects.push(child);
+      }
+    });
+  }
+
+  function buildLuxuryGiftBox(boxColorMat = rosePinkBoxMat, scale = 1) {
+    const root = new THREE.Group();
+    root.scale.setScalar(scale);
+
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.28, 36), rubyMat);
+    pedestal.position.y = -1.25;
+    pedestal.receiveShadow = true;
+    root.add(pedestal);
+
+    const pedestalRim = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.035, 12, 48), goldMat);
+    pedestalRim.rotation.x = Math.PI / 2;
+    pedestalRim.position.y = -1.11;
+    root.add(pedestalRim);
+
+    const boxGroup = new THREE.Group();
+    boxGroup.position.y = -0.35;
+    root.add(boxGroup);
+
+    const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.45, 1.65), boxColorMat);
+    bodyMesh.castShadow = true;
+    bodyMesh.receiveShadow = true;
+    boxGroup.add(bodyMesh);
+
+    const innerGlowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.52, 1.52),
+      new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+    );
+    innerGlowPlane.rotation.x = -Math.PI / 2;
+    innerGlowPlane.position.y = 0.73;
+    boxGroup.add(innerGlowPlane);
+
+    const rib1 = new THREE.Mesh(new THREE.BoxGeometry(1.68, 1.46, 0.28), goldMat);
+    const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.46, 1.68), goldMat);
+    boxGroup.add(rib1, rib2);
+
+    const tagDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.28, 0.04, 24),
+      new THREE.MeshStandardMaterial({ map: createForYouTagTexture(), roughness: 0.35 })
+    );
+    tagDisc.rotation.x = Math.PI / 2;
+    tagDisc.rotation.z = -0.18;
+    tagDisc.position.set(0.46, 0.12, 0.85);
+    boxGroup.add(tagDisc);
+
+    // Hinged Lid Pivot
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, 0.72, -0.86);
+    boxGroup.add(lidPivot);
+
+    const lidGroup = new THREE.Group();
+    lidGroup.position.set(0, 0.16, 0.86);
+    lidPivot.add(lidGroup);
+
+    const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.34, 1.78), boxColorMat);
+    lidMesh.castShadow = true;
+    lidGroup.add(lidMesh);
+
+    const lidRib1 = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.36, 0.3), goldMat);
+    const lidRib2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 1.81), goldMat);
+    lidGroup.add(lidRib1, lidRib2);
+
+    const bowGroup = new THREE.Group();
+    bowGroup.position.y = 0.24;
+    lidGroup.add(bowGroup);
+
+    const loopGeo = new THREE.TorusGeometry(0.28, 0.065, 14, 28);
+    const loopLeft = new THREE.Mesh(loopGeo, goldMat);
+    loopLeft.position.set(-0.24, 0.08, 0);
+    loopLeft.rotation.set(0.35, 0.3, 0.45);
+
+    const loopRight = new THREE.Mesh(loopGeo, goldMat);
+    loopRight.position.set(0.24, 0.08, 0);
+    loopRight.rotation.set(0.35, -0.3, -0.45);
+
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), goldMat);
+    knot.position.y = 0.05;
+    bowGroup.add(loopLeft, loopRight, knot);
+
+    const beamGeo = new THREE.ConeGeometry(1.65, 3.2, 28, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xffe48f,
+      transparent: true,
+      opacity: 0.0,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const lightBeam = new THREE.Mesh(beamGeo, beamMat);
+    lightBeam.position.set(0, 1.8, 0);
+    lightBeam.rotation.x = Math.PI;
+    lightBeam.userData.noRaycast = true;
+    boxGroup.add(lightBeam);
+
+    return { root, boxGroup, lidPivot, lightBeam };
+  }
+
+  /* --- SCREEN 1 OBJECT --- */
+  const screen1Group = new THREE.Group();
+  scene.add(screen1Group);
+  const gift1 = buildLuxuryGiftBox(rosePinkBoxMat, 1.0);
+  screen1Group.add(gift1.root);
+  registerClickable(gift1.root, { action: 'openGift1' });
+
+  /* --- SCREEN 2 OBJECTS: 4 REALISTIC 3D LATEX BALLOONS --- */
+  const screen2Group = new THREE.Group();
+  screen2Group.visible = false;
+  scene.add(screen2Group);
+
+  const balloonUnits3D = [];
+  const balloonColors = [0xd9182e, 0xc91227, 0xf29ca8, 0xc41024];
+
+  const balloonPoints = [];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const angle = t * Math.PI;
+    const r = Math.sin(angle) * (0.68 + 0.16 * Math.sin(t * Math.PI * 0.7));
+    const y = Math.cos(angle) * 0.92;
+    balloonPoints.push(new THREE.Vector2(Math.max(0.001, r), y));
+  }
+  const teardropGeo = new THREE.LatheGeometry(balloonPoints, 28);
+
+  balloonColors.forEach((col, idx) => {
+    const unit = new THREE.Group();
+    screen2Group.add(unit);
+
+    const latexMat = new THREE.MeshPhysicalMaterial({
+      color: col,
+      roughness: 0.18,
+      metalness: 0.04,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.12
+    });
+
+    const body = new THREE.Mesh(teardropGeo, latexMat);
+    body.castShadow = true;
+    unit.add(body);
+
+    const knot = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.12, 14), latexMat);
+    knot.position.y = -0.95;
+    unit.add(knot);
+
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 24), goldMat);
+    seal.rotation.x = Math.PI / 2;
+    seal.position.set(0, -0.05, 0.75);
+    unit.add(seal);
+
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -1.0, 0),
+      new THREE.Vector3(0.08, -1.45, 0.04),
+      new THREE.Vector3(-0.07, -1.9, -0.03),
+      new THREE.Vector3(0.03, -2.35, 0)
+    ]);
+    const stringGeo = new THREE.TubeGeometry(curve, 18, 0.012, 6, false);
+    const stringMesh = new THREE.Mesh(stringGeo, new THREE.MeshBasicMaterial({ color: 0xffe6e6, transparent: true, opacity: 0.72 }));
+    stringMesh.userData.noRaycast = true;
+    unit.add(stringMesh);
+
+    registerClickable(unit, { action: 'popBalloon', index: idx });
+    balloonUnits3D.push({ unit, body, popped: false, baseX: 0, baseY: 0, phase: idx * 1.1, orbEl: null });
+  });
+
+  /* --- SCREEN 3 OBJECT: 3D CHOCOLATE BERRY BIRTHDAY CAKE --- */
+  const screen3Group = new THREE.Group();
+  screen3Group.visible = false;
+  scene.add(screen3Group);
+
+  const cakeRoot = new THREE.Group();
+  cakeRoot.position.y = -0.55;
+  screen3Group.add(cakeRoot);
+
+  const platterTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.75, 1.65, 0.14, 36),
+    new THREE.MeshStandardMaterial({ color: 0xf7efe9, metalness: 0.65, roughness: 0.22 })
+  );
+  platterTop.position.y = -0.85;
+  platterTop.receiveShadow = true;
+  cakeRoot.add(platterTop);
+
+  const lowerTier = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.35, 0.85, 36), darkChocolateMat);
+  lowerTier.position.y = -0.36;
+  lowerTier.castShadow = true;
+  lowerTier.receiveShadow = true;
+  cakeRoot.add(lowerTier);
+
+  const lowerCap = new THREE.Mesh(new THREE.CylinderGeometry(1.34, 1.34, 0.08, 36), ganacheMat);
+  lowerCap.position.y = 0.07;
+  cakeRoot.add(lowerCap);
+
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const h = 0.22 + (i % 3) * 0.12;
+    const drip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, h, 10), ganacheMat);
+    drip.position.set(Math.cos(a) * 1.33, 0.05 - h / 2, Math.sin(a) * 1.33);
+    cakeRoot.add(drip);
+  }
+
+  const upperTier = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.95, 0.72, 32), darkChocolateMat);
+  upperTier.position.y = 0.44;
+  upperTier.castShadow = true;
+  cakeRoot.add(upperTier);
+
+  const upperCap = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 0.07, 32), ganacheMat);
+  upperCap.position.y = 0.8;
+  cakeRoot.add(upperCap);
+
+  const berryMat = new THREE.MeshStandardMaterial({ color: 0xd9142b, roughness: 0.28, metalness: 0.05 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x226b2a, roughness: 0.5 });
+
+  function addStrawberry(x, y, z, s = 1) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.scale.setScalar(s);
+    const berry = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 14), berryMat);
+    berry.rotation.x = Math.PI;
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.02, 0.04, 8), leafMat);
+    crown.position.y = 0.11;
+    g.add(berry, crown);
+    cakeRoot.add(g);
+  }
+
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    addStrawberry(Math.cos(a) * 1.12, 0.18, Math.sin(a) * 1.12, 0.92);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.2;
+    addStrawberry(Math.cos(a) * 0.68, 0.91, Math.sin(a) * 0.68, 0.85);
+  }
+
+  const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.08, 20), goldMat);
+  holder.position.y = 0.86;
+  cakeRoot.add(holder);
+
+  const candleBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 0.62, 18),
+    new THREE.MeshStandardMaterial({ color: 0xfff5db, roughness: 0.35 })
+  );
+  candleBody.position.y = 1.18;
+  cakeRoot.add(candleBody);
+
+  const flameGroup = new THREE.Group();
+  flameGroup.position.y = 1.56;
+  cakeRoot.add(flameGroup);
+
+  const outerFlame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.09, 0.28, 16),
+    new THREE.MeshBasicMaterial({ color: 0xff8c1a, transparent: true, opacity: 0.88 })
+  );
+  const innerFlame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.045, 0.16, 14),
+    new THREE.MeshBasicMaterial({ color: 0xfff9cc })
+  );
+  innerFlame.position.y = -0.03;
+  flameGroup.add(outerFlame, innerFlame);
+
+  const candleLight = new THREE.PointLight(0xffb44c, 1.65, 7);
+  candleLight.position.set(0, 1.65, 0.2);
+  cakeRoot.add(candleLight);
+
+  const smokeWisps = [];
+  for (let i = 0; i < 12; i++) {
+    const sMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xeae6e3, transparent: true, opacity: 0 })
+    );
+    sMesh.position.set(0, 1.55, 0);
+    sMesh.userData.noRaycast = true;
+    cakeRoot.add(sMesh);
+    smokeWisps.push(sMesh);
+  }
+
+  registerClickable(cakeRoot, { action: 'blowCandle' });
+
+  /* --- SCREEN 4 OBJECT: 3D STUDIO CONDENSER MICROPHONE & SONIC RINGS --- */
+  const screen4Group = new THREE.Group();
+  screen4Group.visible = false;
+  scene.add(screen4Group);
+
+  const micRoot = new THREE.Group();
+  screen4Group.add(micRoot);
+
+  const roseGoldMat = new THREE.MeshStandardMaterial({ color: 0xf095a2, metalness: 0.78, roughness: 0.22 });
+
+  const micCapsule = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.95, 28), roseGoldMat);
+  micCapsule.position.y = 0.45;
+  micRoot.add(micCapsule);
+
+  const micDome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 28, 16), goldMat);
+  micDome.position.y = 0.92;
+  micRoot.add(micDome);
+
+  const uMount = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.04, 12, 32, Math.PI), goldMat);
+  uMount.rotation.z = Math.PI;
+  uMount.position.y = 0.32;
+  micRoot.add(uMount);
+
+  const micStem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.78, 16), goldMat);
+  micStem.position.y = -0.58;
+  micRoot.add(micStem);
+
+  const micBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 0.12, 32), roseGoldMat);
+  micBase.position.y = -0.98;
+  micRoot.add(micBase);
+
+  const sonicRings3D = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.85, 0.015, 10, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffd1d8, transparent: true, opacity: 0.65 })
+    );
+    ring.position.y = 0.52;
+    ring.userData.phase = i / 3;
+    micRoot.add(ring);
+    sonicRings3D.push(ring);
+  }
+
+  /* --- SCREEN 5 OBJECTS: 3D POLAROID PHOTO CARDS --- */
+  const screen5Group = new THREE.Group();
+  screen5Group.visible = false;
+  scene.add(screen5Group);
+
+  const polaroidMeshes = [];
+  const texLoader = new THREE.TextureLoader();
+  texLoader.setCrossOrigin('anonymous');
+
+  BIRTHDAY_CONFIG.polaroidImages.forEach((item, idx) => {
+    const cardGroup = new THREE.Group();
+    screen5Group.add(cardGroup);
+
+    const frameMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.88, 2.32, 0.055),
+      new THREE.MeshStandardMaterial({ color: 0xfffdf9, roughness: 0.45 })
+    );
+    frameMesh.castShadow = true;
+    cardGroup.add(frameMesh);
+
+    const fallbackData = createFallbackPhotoDataURL(idx, item.caption);
+    const photoMat = new THREE.MeshBasicMaterial({ map: texLoader.load(fallbackData) });
+    item.resolvedUrl = fallbackData;
+
+    if (item.url && !item.url.includes('YOUR_PHOTO_')) {
+      texLoader.load(
+        item.url,
+        (loadedTex) => {
+          loadedTex.encoding = THREE.sRGBEncoding;
+          photoMat.map = loadedTex;
+          photoMat.needsUpdate = true;
+          item.resolvedUrl = item.url;
+        },
+        undefined,
+        () => {}
+      );
+    }
+
+    const photoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.64, 1.72), photoMat);
+    photoPlane.position.set(0, 0.16, 0.032);
+    cardGroup.add(photoPlane);
+
+    registerClickable(cardGroup, { action: 'polaroidClick', index: idx });
+    polaroidMeshes.push(cardGroup);
+  });
+
+  /* --- SCREEN 6 OBJECT: 3D WAX-SEALED LUXURY ENVELOPE --- */
+  const screen6Group = new THREE.Group();
+  screen6Group.visible = false;
+  scene.add(screen6Group);
+
+  const envelopeRoot = new THREE.Group();
+  envelopeRoot.position.y = -0.15;
+  screen6Group.add(envelopeRoot);
+
+  const envBack = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.05, 0.06), ivoryPaperMat);
+  envelopeRoot.add(envBack);
+
+  const envPocket = new THREE.Mesh(
+    new THREE.BoxGeometry(3.22, 1.25, 0.07),
+    new THREE.MeshStandardMaterial({ color: 0xf5e3c6, roughness: 0.58 })
+  );
+  envPocket.position.set(0, -0.4, 0.04);
+  envelopeRoot.add(envPocket);
+
+  const slidingLetterMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(2.92, 1.82, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0xfffef9, roughness: 0.45 })
+  );
+  slidingLetterMesh.position.set(0, 0.02, 0.025);
+  envelopeRoot.add(slidingLetterMesh);
+
+  const flapPivot = new THREE.Group();
+  flapPivot.position.set(0, 1.02, 0.06);
+  envelopeRoot.add(flapPivot);
+
+  const flapShape = new THREE.Shape();
+  flapShape.moveTo(-1.6, 0);
+  flapShape.lineTo(1.6, 0);
+  flapShape.lineTo(0, -1.12);
+  flapShape.closePath();
+  const flapGeo = new THREE.ExtrudeGeometry(flapShape, { depth: 0.025, bevelEnabled: false });
+  const flapMesh = new THREE.Mesh(flapGeo, rubyMat);
+  flapPivot.add(flapMesh);
+
+  const waxSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.07, 28), goldMat);
+  waxSeal.rotation.x = Math.PI / 2;
+  waxSeal.position.set(0, -0.1, 0.11);
+  envelopeRoot.add(waxSeal);
+
+  registerClickable(envelopeRoot, { action: 'openEnvelope' });
+
+  /* --- SCREEN 7 OBJECT: FINAL 3D RUBY & GOLD GIFT BOX --- */
+  const screen7Group = new THREE.Group();
+  screen7Group.visible = false;
+  scene.add(screen7Group);
+
+  const gift7 = buildLuxuryGiftBox(rubyMat, 0.92);
+  screen7Group.add(gift7.root);
+  registerClickable(gift7.root, { action: 'openFinalCollage' });
+
+  /* =========================================================================
+     6. RESPONSIVE 3D FRAMING HELPER (MOBILE + DESKTOP)
+     ========================================================================= */
+  function updateResponsive3DLayout() {
+    const isNarrow = window.innerWidth < 740;
+    const aspect = window.innerWidth / window.innerHeight;
+
+    // Fit 4 balloons cleanly inside horizontal frustum on both mobile & desktop
+    const desktopSpecs = [
+      { x: -2.55, y: 0.35, s: 0.96 },
+      { x: -0.85, y: 0.52, s: 1.02 },
+      { x: 0.85, y: 0.42, s: 0.98 },
+      { x: 2.55, y: 0.32, s: 0.95 }
+    ];
+    const mobileSpecs = [
+      { x: -0.95, y: 1.05, s: 0.72 },
+      { x: 0.95, y: 1.05, s: 0.72 },
+      { x: -0.95, y: -0.65, s: 0.72 },
+      { x: 0.95, y: -0.65, s: 0.72 }
+    ];
+    const specs = isNarrow ? mobileSpecs : desktopSpecs;
+    balloonUnits3D.forEach((b, idx) => {
+      b.baseX = specs[idx].x;
+      b.baseY = specs[idx].y;
+      b.unit.position.x = specs[idx].x;
+      if (!b.popped) b.unit.scale.setScalar(specs[idx].s);
+    });
+
+    // Fit 3D Studio Mic beside card on desktop or below card on mobile
+    if (isNarrow) {
+      micRoot.position.set(0, -1.62, 0);
+      micRoot.scale.setScalar(0.58);
+    } else {
+      micRoot.position.set(Math.min(1.85, aspect * 1.15), -0.15, 0);
+      micRoot.scale.setScalar(1.0);
+    }
+
+    // Scale envelope slightly on very narrow portrait screens
+    const envScale = isNarrow ? Math.min(0.85, aspect * 1.25) : 1.0;
+    envelopeRoot.scale.setScalar(envelopeOpened ? 0.01 : envScale);
+  }
+
+  /* =========================================================================
+     7. INTERACTION & STATE MACHINE (ALL 8 ORIGINAL SCREENS PRESERVED)
+     ========================================================================= */
+  let activeScreen = 1;
+  let gift1Opened = false;
+  let poppedCount = 0;
+  let candleBlown = false;
+  let activeSlide = 0;
+  let envelopeOpened = false;
+  let collageOpened = false;
+  let isVoicePlaying = false;
+
+  const screenGroups = {
+    1: screen1Group,
+    2: screen2Group,
+    3: screen3Group,
+    4: screen4Group,
+    5: screen5Group,
+    6: screen6Group,
+    7: screen7Group,
+    8: null
+  };
+
+  const cameraTargets = {
+    1: { pos: [0, 1.25, 7.8], look: [0, -0.1, 0] },
+    2: { pos: [0, 0.4, 8.6], look: [0, 0.1, 0] },
+    3: { pos: [0, 1.35, 7.2], look: [0, 0.1, 0] },
+    4: { pos: [0, 0.4, 7.6], look: [0, 0, 0] },
+    5: { pos: [0, 0.35, 7.4], look: [0, 0.05, 0] },
+    6: { pos: [0, 0.3, 7.2], look: [0, 0, 0] },
+    7: { pos: [0, 1.15, 7.8], look: [0, -0.1, 0] },
+    8: { pos: [0, 0.8, 9.2], look: [0, 0, 0] }
+  };
+
+  function switchScreen(num) {
+    if (num < 1 || num > 8) return;
+    sfx.playTransition();
+    activeScreen = num;
+    document.getElementById('hudStepBadge').textContent = `${num} / 8`;
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${num}`).classList.add('active');
+
+    Object.entries(screenGroups).forEach(([k, grp]) => {
+      if (grp) grp.visible = Number(k) === num;
+    });
+
+    const bouquet = document.getElementById('bouquetAccent');
+    if (num === 8) bouquet.classList.add('visible');
+    else bouquet.classList.remove('visible');
+
+    const target = cameraTargets[num];
+    gsap.to(camera.position, {
+      x: target.pos[0],
+      y: target.pos[1],
+      z: target.pos[2],
+      duration: 1.0,
+      ease: 'power3.out'
+    });
+
+    if (num === 5) updatePolaroidCarousel3D();
+  }
+
+  /* Screen 1: Gift Box Open */
+  function triggerGiftOpen() {
+    if (gift1Opened) return;
+    gift1Opened = true;
+    sfx.playGiftOpen();
+
+    const bgAudio = document.getElementById('bgMusicAudio');
+    if (BIRTHDAY_CONFIG.bgMusicAudio && bgAudio.paused) {
+      bgAudio.src = BIRTHDAY_CONFIG.bgMusicAudio;
+      bgAudio.volume = Math.min(0.35, sfx.volume * 0.45);
+      bgAudio.play().catch(() => {});
+    }
+
+    gsap.to(gift1.lidPivot.rotation, { x: -2.05, duration: 1.05, ease: 'back.out(1.4)' });
+    gsap.to(gift1.lightBeam.material, { opacity: 0.78, duration: 0.85, ease: 'power2.out' });
+    gsap.to(warmPointLight, { intensity: 2.6, duration: 0.7 });
+    gsap.to(camera.position, { z: 6.7, y: 1.55, duration: 1.1, ease: 'power2.out' });
+
+    spawnGoldenBurst(new THREE.Vector3(0, 0.35, 0), 120);
+
+    document.getElementById('s1-intro').style.display = 'none';
+    const titleEl = document.getElementById('s1-opened-title');
+    titleEl.style.display = 'block';
+    gsap.fromTo(titleEl, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.5)' });
+
+    document.getElementById('s1-tap-hint').style.display = 'none';
+    document.getElementById('s1-continue').style.display = 'inline-flex';
+  }
+
+  /* Screen 2: Pop All 4 Balloons */
+  function burstBalloon3D(idx) {
+    const bObj = balloonUnits3D[idx];
+    if (!bObj || bObj.popped) return;
+    bObj.popped = true;
+    sfx.playBalloonPop();
+
+    const worldPos = new THREE.Vector3();
+    bObj.unit.getWorldPosition(worldPos);
+    spawnGoldenBurst(worldPos, 75, [0xff6b82, 0xffe07d, 0xffffff]);
+
+    const projected = worldPos.clone().project(camera);
+    const screenX = (projected.x * 0.5 + 0.5) * window.innerWidth;
+    const screenY = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+
+    gsap.to(bObj.unit.scale, {
+      x: 1.35,
+      y: 1.35,
+      z: 1.35,
+      duration: 0.14,
+      onComplete: () => {
+        bObj.unit.visible = false;
+      }
+    });
+
+    const orb = document.createElement('div');
+    orb.className = 'popped-orb';
+    orb.style.left = `${screenX}px`;
+    orb.style.top = `${screenY}px`;
+    orb.textContent = BIRTHDAY_CONFIG.balloonMessages[idx];
+    document.getElementById('balloon-orbs-layer').appendChild(orb);
+    bObj.orbEl = orb;
+
+    poppedCount++;
+    if (poppedCount === 4) {
+      document.getElementById('s2-hint').style.display = 'none';
+      document.getElementById('s2-continue').style.display = 'inline-flex';
+    }
+  }
+
+  /* Screen 3: Blow Candle & Smoke Animation */
+  function extinguishCandle() {
+    if (candleBlown) return;
+    candleBlown = true;
+    sfx.playCandleBlow();
+
+    gsap.to(flameGroup.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.35, ease: 'power2.in' });
+    gsap.to(candleLight, { intensity: 0, duration: 0.45 });
+
+    smokeWisps.forEach((wisp, i) => {
+      wisp.position.set(0, 1.55, 0);
+      wisp.scale.setScalar(0.5);
+      gsap.to(wisp.material, { opacity: 0.45, duration: 0.25, delay: i * 0.06 });
+      gsap.to(wisp.position, {
+        x: (Math.random() - 0.5) * 0.65,
+        y: 2.6 + Math.random() * 0.9,
+        z: (Math.random() - 0.5) * 0.4,
+        duration: 1.8,
+        delay: i * 0.06,
+        ease: 'power1.out'
+      });
+      gsap.to(wisp.scale, { x: 2.2, y: 2.2, z: 2.2, duration: 1.8, delay: i * 0.06 });
+      gsap.to(wisp.material, { opacity: 0, duration: 1.2, delay: 0.6 + i * 0.06 });
+    });
+
+    spawnGoldenBurst(new THREE.Vector3(0, 1.2, 0), 65);
+
+    document.getElementById('s3-header').innerHTML = `<div class="script-heading">Make a Wish ✨</div>`;
+    document.getElementById('s3-blow-btn').style.display = 'none';
+    document.getElementById('s3-continue').style.display = 'inline-flex';
+  }
+
+  /* Screen 4: Voice Message & Audio Visualizer (with Music-Box Fallback if MP3 not set yet) */
+  const voiceAudio = document.getElementById('voiceAudio');
+  const hasRealVoiceFile = Boolean(BIRTHDAY_CONFIG.catboxAudio && !BIRTHDAY_CONFIG.catboxAudio.includes('YOUR_CATBOX_'));
+  if (hasRealVoiceFile) {
+    voiceAudio.src = BIRTHDAY_CONFIG.catboxAudio;
+  } else {
+    document.getElementById('voiceDurationTime').textContent = '0:15';
+  }
+
+  const waveTrack = document.getElementById('waveTrack');
+  for (let i = 0; i < 32; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'w-bar';
+    bar.style.height = `${8 + Math.sin(i * 0.55) * 10 + 10}px`;
+    bar.style.animationDelay = `${i * 0.035}s`;
+    waveTrack.appendChild(bar);
+  }
+
+  function formatSeconds(sec) {
+    if (!isFinite(sec)) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  voiceAudio.addEventListener('loadedmetadata', () => {
+    document.getElementById('voiceDurationTime').textContent = formatSeconds(voiceAudio.duration);
+  });
+
+  voiceAudio.addEventListener('timeupdate', () => {
+    document.getElementById('voiceCurrentTime').textContent = formatSeconds(voiceAudio.currentTime);
+  });
+
+  voiceAudio.addEventListener('ended', () => {
+    isVoicePlaying = false;
+    document.getElementById('glassVoiceCard').classList.remove('is-playing');
+    document.getElementById('audioToggleBtn').textContent = '▶';
+  });
+
+  function playPauseVoice() {
+    sfx.init();
+    const card = document.getElementById('glassVoiceCard');
+    const btn = document.getElementById('audioToggleBtn');
+    const bgAudio = document.getElementById('bgMusicAudio');
+
+    if (hasRealVoiceFile) {
+      if (voiceAudio.paused) {
+        if (!bgAudio.paused) gsap.to(bgAudio, { volume: 0.08, duration: 0.4 });
+        voiceAudio.volume = sfx.muted ? 0 : sfx.volume;
+        voiceAudio.play().catch(() => {});
+        isVoicePlaying = true;
+        card.classList.add('is-playing');
+        btn.textContent = '⏸';
+      } else {
+        voiceAudio.pause();
+        if (!bgAudio.paused) gsap.to(bgAudio, { volume: Math.min(0.35, sfx.volume * 0.45), duration: 0.4 });
+        isVoicePlaying = false;
+        card.classList.remove('is-playing');
+        btn.textContent = '▶';
+      }
+    } else {
+      // Synthesized romantic birthday music-box preview until real MP3 link is added
+      if (!isVoicePlaying) {
+        isVoicePlaying = true;
+        card.classList.add('is-playing');
+        btn.textContent = '⏸';
+        sfx.startBirthdayMusicBox(
+          (elapsed) => {
+            document.getElementById('voiceCurrentTime').textContent = formatSeconds(elapsed);
+          },
+          () => {
+            isVoicePlaying = false;
+            card.classList.remove('is-playing');
+            btn.textContent = '▶';
+            document.getElementById('voiceCurrentTime').textContent = '0:00';
+          }
+        );
+      } else {
+        isVoicePlaying = false;
+        sfx.stopBirthdayMusicBox();
+        card.classList.remove('is-playing');
+        btn.textContent = '▶';
+      }
+    }
+  }
+
+  /* Screen 5: 3D Polaroid Carousel */
+  const dotsRow = document.getElementById('dotsRow');
+  BIRTHDAY_CONFIG.polaroidImages.forEach((_, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot-item' + (idx === 0 ? ' active' : '');
+    dot.onclick = () => {
+      activeSlide = idx;
+      updatePolaroidCarousel3D();
+    };
+    dotsRow.appendChild(dot);
+  });
+
+  function stepPolaroid(dir) {
+    const count = polaroidMeshes.length;
+    activeSlide = (activeSlide + dir + count) % count;
+    sfx.playPaperSlide();
+    updatePolaroidCarousel3D();
+  }
+
+  function updatePolaroidCarousel3D() {
+    const count = polaroidMeshes.length;
+    document.querySelectorAll('.dot-item').forEach((d, i) => d.classList.toggle('active', i === activeSlide));
+
+    polaroidMeshes.forEach((card, i) => {
+      let rel = (i - activeSlide + count) % count;
+      if (rel > count / 2) rel -= count;
+
+      let targetX = rel * 2.25;
+      let targetZ = rel === 0 ? 0.65 : -Math.abs(rel) * 0.9;
+      let targetRotY = -rel * 0.34;
+      let targetRotZ = -rel * 0.08;
+      let targetScale = rel === 0 ? 1.08 : 0.82;
+
+      gsap.to(card.position, { x: targetX, y: rel === 0 ? 0.08 : -0.05, z: targetZ, duration: 0.55, ease: 'power3.out' });
+      gsap.to(card.rotation, { y: targetRotY, z: targetRotZ, duration: 0.55, ease: 'power3.out' });
+      gsap.to(card.scale, { x: targetScale, y: targetScale, z: targetScale, duration: 0.55, ease: 'power3.out' });
+    });
+  }
+
+  function openPhotoLightbox(idx) {
+    const item = BIRTHDAY_CONFIG.polaroidImages[idx];
+    if (!item) return;
+    document.getElementById('lightboxImg').src = item.resolvedUrl;
+    document.getElementById('lightboxCaption').textContent = item.caption;
+    document.getElementById('lightboxModal').style.display = 'flex';
+  }
+
+  let swipeStartX = 0;
+  window.addEventListener('pointerdown', (e) => { swipeStartX = e.clientX; });
+  window.addEventListener('pointerup', (e) => {
+    if (activeScreen !== 5) return;
+    const dx = e.clientX - swipeStartX;
+    if (Math.abs(dx) > 48) stepPolaroid(dx < 0 ? 1 : -1);
+  });
+
+  /* Screen 6: 3D Wax-Sealed Envelope & Wide Parchment Letter */
+  function unfoldWideLetter() {
+    if (envelopeOpened) return;
+    envelopeOpened = true;
+    sfx.playPaperSlide();
+
+    const tl = gsap.timeline();
+    tl.to(waxSeal.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.25 })
+      .to(flapPivot.rotation, { x: 2.75, duration: 0.65, ease: 'power2.inOut' }, '-=0.1')
+      .to(slidingLetterMesh.position, { y: 1.35, duration: 0.65, ease: 'power2.out' })
+      .to(envelopeRoot.scale, {
+        x: 0.01,
+        y: 0.01,
+        z: 0.01,
+        duration: 0.4,
+        onComplete: () => {
+          screen6Group.visible = false;
+          document.getElementById('s6-tap-hint').style.display = 'none';
+          const sheet = document.getElementById('wideLetterSheet');
+          sheet.style.display = 'block';
+          sheet.innerHTML = '';
+
+          BIRTHDAY_CONFIG.letterLines.forEach((line, idx) => {
+            const p = document.createElement('p');
+            p.textContent = line.replace('{NAME}', BIRTHDAY_CONFIG.personName);
+            p.style.opacity = '0';
+            sheet.appendChild(p);
+            gsap.to(p, { opacity: 1, duration: 0.55, delay: 0.18 * idx });
+          });
+
+          gsap.to(sheet, { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: 'back.out(1.2)' });
+          document.getElementById('s6-continue').style.display = 'inline-flex';
+        }
+      });
+  }
+
+  /* Screen 7: Final 3D Gift Box -> 5-Photo Keepsake Collage */
+  const collageGrid5 = document.getElementById('collageGrid5');
+  BIRTHDAY_CONFIG.collageImages.slice(0, 5).forEach((url, i) => {
+    const img = document.createElement('img');
+    const fallback = createFallbackPhotoDataURL(i, `Keepsake #${i + 1}`);
+    img.src = url && !url.includes('YOUR_COLLAGE_') ? url : fallback;
+    img.onerror = () => { img.src = fallback; };
+    if (i === 2) img.className = 'main-center-pic';
+    img.onclick = () => {
+      document.getElementById('lightboxImg').src = img.src;
+      document.getElementById('lightboxCaption').textContent = `Happy Birthday ${BIRTHDAY_CONFIG.personName} ❤️`;
+      document.getElementById('lightboxModal').style.display = 'flex';
+    };
+    collageGrid5.appendChild(img);
+  });
+
+  function openFinalCollage() {
+    if (collageOpened) return;
+    collageOpened = true;
+    sfx.playGiftOpen();
+
+    gsap.to(gift7.lidPivot.rotation, { x: -2.05, duration: 0.75, ease: 'back.out(1.4)' });
+    spawnGoldenBurst(new THREE.Vector3(0, 0.2, 0), 110);
+
+    setTimeout(() => {
+      screen7Group.visible = false;
+      document.getElementById('s7-tap-hint').style.display = 'none';
+      const card = document.getElementById('collageFrameCard');
+      card.style.display = 'block';
+      gsap.to(card, { opacity: 1, scale: 1, duration: 0.65, ease: 'back.out(1.4)' });
+      document.getElementById('s7-continue').style.display = 'inline-flex';
+    }, 520);
+  }
+
+  /* Return Note & Replay */
+  function copyReturnNote() {
+    const val = document.getElementById('returnNoteText').value.trim();
+    if (val && navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+    alert('Your return note is copied! You can paste and send it now 💖');
+    document.getElementById('noteModal').style.display = 'none';
+  }
+
+  function replayExperience() {
+    location.reload();
+  }
+
+  /* Global Sound Controls */
+  function toggleGlobalMute() {
+    sfx.muted = !sfx.muted;
+    voiceAudio.muted = sfx.muted;
+    document.getElementById('bgMusicAudio').muted = sfx.muted;
+    document.getElementById('muteIcon').textContent = sfx.muted ? '🔇' : '🔊';
+    document.getElementById('muteLabel').textContent = sfx.muted ? 'Muted' : 'Sound On';
+  }
+
+  document.getElementById('masterVolumeSlider').addEventListener('input', (e) => {
+    sfx.volume = parseFloat(e.target.value);
+    voiceAudio.volume = sfx.muted ? 0 : sfx.volume;
+    document.getElementById('bgMusicAudio').volume = sfx.muted ? 0 : Math.min(0.35, sfx.volume * 0.45);
+  });
+
+  /* =========================================================================
+     8. RAYCASTER CLICK & PARALLAX POINTER INTERACTION
+     ========================================================================= */
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const mouseParallax = { x: 0, y: 0 };
+
+  window.addEventListener('pointermove', (e) => {
+    mouseParallax.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseParallax.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  });
+
+  canvas.addEventListener('click', (e) => {
+    sfx.init();
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, camera);
+    const activeMeshes = clickableObjects.filter(obj => {
+      let p = obj;
+      while (p) {
+        if (!p.visible) return false;
+        p = p.parent;
+      }
+      return true;
+    });
+
+    const hits = raycaster.intersectObjects(activeMeshes, false);
+    if (!hits.length) return;
+
+    const action = hits[0].object.userData.action;
+    if (action === 'openGift1') triggerGiftOpen();
+    else if (action === 'popBalloon') burstBalloon3D(hits[0].object.userData.index);
+    else if (action === 'blowCandle') extinguishCandle();
+    else if (action === 'polaroidClick') {
+      const idx = hits[0].object.userData.index;
+      if (idx === activeSlide) openPhotoLightbox(idx);
+      else {
+        activeSlide = idx;
+        sfx.playPaperSlide();
+        updatePolaroidCarousel3D();
+      }
+    } else if (action === 'openEnvelope') unfoldWideLetter();
+    else if (action === 'openFinalCollage') openFinalCollage();
+  });
+
+  /* =========================================================================
+     9. MAIN RENDER LOOP WITH VISIBILITY PAUSE & RESOURCE DISCIPLINE
+     ========================================================================= */
+  let isTabHidden = false;
+  document.addEventListener('visibilitychange', () => {
+    isTabHidden = document.hidden;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    applyQualitySettings(currentQuality);
+  });
+
+  applyQualitySettings(currentQuality);
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (isTabHidden) return;
+
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.getElapsedTime();
+
+    // Subtle Camera Parallax
+    const camTarget = cameraTargets[activeScreen];
+    camera.position.x += (camTarget.pos[0] + mouseParallax.x * 0.35 - camera.position.x) * 0.06;
+    camera.position.y += (camTarget.pos[1] + mouseParallax.y * 0.22 - camera.position.y) * 0.06;
+    camera.lookAt(camTarget.look[0], camTarget.look[1], camTarget.look[2]);
+
+    // Ambient Golden Dust Float
+    const dPos = dustGeo.attributes.position.array;
+    const activeDust = QUALITY_PRESETS[currentQuality].dustCount;
+    for (let i = 0; i < activeDust; i++) {
+      dPos[i * 3 + 1] += dustSpeeds[i];
+      if (dPos[i * 3 + 1] > 5.2) dPos[i * 3 + 1] = -5.2;
+    }
+    dustGeo.attributes.position.needsUpdate = true;
+
+    // Update Particle Bursts
+    for (let i = burstParticles.length - 1; i >= 0; i--) {
+      const p = burstParticles[i];
+      p.userData.vel.y -= 5.8 * dt;
+      p.position.addScaledVector(p.userData.vel, dt);
+      p.userData.life -= dt * 1.15;
+      p.material.opacity = Math.max(0, p.userData.life);
+      if (p.userData.life <= 0) {
+        scene.remove(p);
+        p.material.dispose();
+        burstParticles.splice(i, 1);
+      }
+    }
+
+    // Screen-Specific Real-Time 3D Idle Motions
+    if (activeScreen === 1) {
+      gift1.boxGroup.position.y = -0.35 + Math.sin(t * 2.1) * 0.05;
+      gift1.boxGroup.rotation.y = Math.sin(t * 0.9) * 0.14 + mouseParallax.x * 0.25;
+    } else if (activeScreen === 2) {
+      balloonUnits3D.forEach((b) => {
+        if (!b.popped) {
+          b.unit.position.y = b.baseY + Math.sin(t * 2.2 + b.phase) * 0.14;
+          b.unit.rotation.z = Math.sin(t * 1.6 + b.phase) * 0.07;
+          b.unit.rotation.y = Math.cos(t * 1.2 + b.phase) * 0.18;
+        }
+      });
+    } else if (activeScreen === 3) {
+      cakeRoot.rotation.y = Math.sin(t * 0.6) * 0.18 + mouseParallax.x * 0.2;
+      if (!candleBlown) {
+        const flicker = 0.94 + Math.sin(t * 28) * 0.08 + Math.cos(t * 41) * 0.06;
+        flameGroup.scale.set(flicker, 0.92 + Math.sin(t * 33) * 0.12, flicker);
+        flameGroup.rotation.z = Math.sin(t * 19) * 0.08;
+        candleLight.intensity = 1.55 + Math.sin(t * 26) * 0.25;
+      }
+    } else if (activeScreen === 4) {
+      micRoot.rotation.y = -0.25 + Math.sin(t * 1.2) * 0.12;
+      const ringSpeed = isVoicePlaying ? 0.78 : 0.42;
+      sonicRings3D.forEach((ring) => {
+        const p = (t * ringSpeed + ring.userData.phase) % 1;
+        const s = 0.75 + p * 1.3;
+        ring.scale.set(s, s, 1);
+        ring.material.opacity = (1 - p) * (isVoicePlaying ? 0.85 : 0.55);
+      });
+    } else if (activeScreen === 6 && !envelopeOpened) {
+      envelopeRoot.position.y = -0.15 + Math.sin(t * 2.0) * 0.06;
+      envelopeRoot.rotation.y = Math.sin(t * 1.1) * 0.12 + mouseParallax.x * 0.18;
+    } else if (activeScreen === 7 && !collageOpened) {
+      gift7.boxGroup.position.y = -0.35 + Math.sin(t * 2.2) * 0.05;
+      gift7.boxGroup.rotation.y = Math.sin(t * 1.0) * 0.16;
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+</script>
+</body>
+</html>
